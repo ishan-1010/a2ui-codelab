@@ -24,6 +24,19 @@ const TABS = [
   ['prompt', 'System prompt'],
 ];
 
+// Recorded answers: one confirmation per talk, chosen by the title in the clicked button's context.
+function recordedConfirm(actionText) {
+  const all = Object.values(recorded.confirms);
+  try {
+    const context = JSON.parse(actionText.replace(/^UI action: /, '')).context ?? {};
+    const values = Object.values(context).map(String).filter(v => v.length > 3);
+    const hit = Object.entries(recorded.confirms).find(([title]) => values.some(v => v === title || title.includes(v) || v.includes(title)));
+    return hit ? hit[1] : all[0];
+  } catch {
+    return all[0];
+  }
+}
+
 function busyError(e) {
   const m = String(e?.message ?? e);
   return /\b(503|429)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand/i.test(m);
@@ -126,7 +139,7 @@ function App() {
     addLog('you', kind === 'action' ? 'Sending the click to the agent as the next turn.' : `You asked: "${text}"`);
 
     if (useRecorded || !key) {
-      const rec = kind === 'action' ? recorded.confirm : recorded.question;
+      const rec = kind === 'action' ? recordedConfirm(text) : recorded.question;
       const {messages, text: said} = agent.parse(rec.raw);
       show(messages, said, `Recorded answer (${rec.model}, ${rec.ms} ms when recorded)`);
       if (!key && !useRecorded) addLog('info', 'No Gemini key yet, so this was a recorded answer. Add your key with the Key button.');
@@ -172,7 +185,7 @@ function App() {
   useEffect(() => {
     if (params.get('play') === 'question') send(question);
     if (params.get('play') === 'confirm') {
-      const {messages} = agent.parse(recorded.confirm.raw);
+      const {messages} = agent.parse(Object.values(recorded.confirms)[0].raw);
       setJsonText(pretty(messages));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

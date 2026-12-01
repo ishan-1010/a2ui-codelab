@@ -4,6 +4,8 @@
 set -e
 cd "$(dirname "$0")/.."
 npm run build
+# The public deck (built in ../deck with scripts/public-copy.py) goes under /slides/.
+if [ -d ../deck/dist-public ]; then rm -rf dist/slides; cp -R ../deck/dist-public dist/slides; fi
 if grep -rqE "AIza[0-9A-Za-z_-]{20,}" dist; then echo "A key is in dist/. Not publishing."; exit 1; fi
 before=$(gh auth status 2>/dev/null | grep -B1 "Active account: true" | grep -o "account [^ ]*" | cut -d' ' -f2)
 gh auth switch -h github.com -u ishan-1010 >/dev/null

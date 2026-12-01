@@ -6,6 +6,7 @@ Hands-on material for "Building Dynamic Interfaces with Gemini and A2UI", GDG Cl
 - `codelab/codelab.md`: the codelab in claat markdown. `codelab/img/`: screenshots taken from the real lab.
 - `scripts/build-codelab.mjs`: builds the codelab into claat's HTML on Google's open-source codelab elements.
 - `scripts/record.mjs`: records real Gemini answers for the "recorded answers" mode.
+- `HELPERS.md`: one-page sheet for workshop helpers.
 - `scripts/shoot.mjs`: retakes the codelab screenshots (needs the dev server on :5174 and `dist/` served on :4174).
 
 ```bash
