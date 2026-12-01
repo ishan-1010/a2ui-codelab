@@ -1,0 +1,12 @@
+[
+  {"start": "09:00", "end": "09:50", "title": "Check-in"},
+  {"start": "09:50", "end": "10:05", "title": "Opening Keynote"},
+  {"start": "10:10", "end": "10:40", "title": "AI Bot Meets another AI Bot: Architecting Bot-to-Bot CX on Google Cloud", "speaker": "Akshay Nara", "tags": ["Cloud", "Bot"]},
+  {"start": "10:45", "end": "11:15", "title": "Transform Patient data Better Care with Google Cloud", "speaker": "Ashish Singh", "tags": ["Google", "Cloud"]},
+  {"start": "11:20", "end": "11:55", "title": "The Art of Harness Engineering: Turning AI Models into Reliable Agents", "speaker": "Ravi Rawal", "tags": ["Harness", "Agents"]},
+  {"start": "12:00", "end": "12:30", "title": "The Rise of Inference Engineering", "speaker": "Kritika Parmar", "tags": ["Inference"]},
+  {"start": "12:35", "end": "13:15", "title": "Lunch break"},
+  {"start": "13:20", "end": "13:50", "title": "From Vibes to Verifiable: Secure LLM applications through evaluation", "speaker": "Shishir Srivastav", "tags": ["Evaluation", "Security"]},
+  {"start": "13:50", "end": "14:40", "title": "Workshop: Building Dynamic Interfaces with Gemini and A2UI", "speaker": "Ishan Katoch", "tags": ["Workshop", "A2UI", "Gemini"]},
+  {"start": "14:45", "end": "14:55", "title": "Ending Keynote"}
+]

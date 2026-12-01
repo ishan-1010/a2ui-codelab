@@ -1,0 +1,25 @@
+{
+  "name": "a2ui-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.js",
+    "build": "vite build --config vite.config.js && node scripts/build-codelab.mjs",
+    "record": "node scripts/record.mjs"
+  },
+  "dependencies": {
+    "@a2ui/agent": "^0.2.1",
+    "@a2ui/markdown-it": "^0.2.4",
+    "@a2ui/react": "^0.16.1",
+    "@a2ui/web_core": "^0.16.1",
+    "@google/genai": "^3.6.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "markdown-it": "^15.0.3",
+    "playwright-core": "^1.65.1",
+    "vite": "^8.4.0"
+  }
+}
