@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite --config vite.config.js",
     "build": "vite build --config vite.config.js && node scripts/build-codelab.mjs",
-    "record": "node scripts/record.mjs"
+    "record": "node scripts/record.mjs",
+    "deploy": "sh scripts/deploy.sh"
   },
   "dependencies": {
     "@a2ui/agent": "^0.2.1",

@@ -13,6 +13,7 @@ npm install
 GEMINI_API_KEY=... npm run dev      # lab at http://localhost:5174 (dev only: your key is injected)
 npm run build                       # dist/lab and dist/codelab, no key inside
 python3 -m http.server 4174 --directory dist   # http://localhost:4174/codelab/ and /lab/
+npm run deploy                      # build, check for keys, publish to GitHub Pages
 ```
 
 Live: https://ishan-1010.github.io/a2ui-codelab/ (codelab) and https://ishan-1010.github.io/a2ui-codelab/lab/ (lab).
