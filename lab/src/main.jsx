@@ -42,6 +42,17 @@ function busyError(e) {
   return /\b(503|429)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand/i.test(m);
 }
 
+// The current codelab step, shown as one line above the workspace.
+const TASKS = {
+  3: 'Add your key: click the key chip at the top right, paste the key, Check key, Save.',
+  4: 'Read the Messages tab. Find root, the children lists and the button\'s action.',
+  5: 'Change the title, add a speaker line, make the button primary. Then misspell Text as Txt and read the red bar.',
+  6: 'Load the checkpoint "Step 6: List from data", then add a third session to "sessions" in the data only.',
+  7: 'Ask "Which sessions are on after lunch?" and open the System prompt tab.',
+  8: 'Press Remind me on a card. In the event log, open Show JSON on the Renderer entry.',
+  9: 'Canteen brief: change Data and Instructions, ask "What\'s for lunch today?", press Vote.',
+};
+
 function App() {
   const startCheckpoint = CHECKPOINTS[params.get('checkpoint')] ?? CHECKPOINTS.starter;
   const [tab, setTab] = useState(params.get('tab') ?? 'messages');
@@ -55,6 +66,8 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState([]);
   const [keyOpen, setKeyOpen] = useState(false);
+  const [step, setStep] = useState(() => Number(params.get('step')) || Number(localStorage.getItem('a2ui-lab.step')) || 3);
+  useEffect(() => localStorage.setItem('a2ui-lab.step', String(step)), [step]);
   const history = useRef([]);
   const sendRef = useRef(null);
   const logRef = useRef(null);
@@ -111,6 +124,9 @@ function App() {
   const systemPrompt = useMemo(() => agent.systemPrompt(instructions, data), [instructions, data]);
 
   function show(messages, text, source) {
+    if (!messages.some(m => m.createSurface)) {
+      addLog('info', 'This answer did not open a new screen, so there may be nothing to draw. Ask again, or say in the instructions to answer with a new Card.');
+    }
     setJsonText(pretty(messages));
     setTab('messages');
     addLog('agent', `${source}: ${messages.length} A2UI message${messages.length === 1 ? '' : 's'}.${text ? ` It also said: "${text.replace(/\*\*/g, '')}"` : ''}`, messages);
@@ -139,6 +155,10 @@ function App() {
     addLog('you', kind === 'action' ? 'Sending the click to the agent as the next turn.' : `You asked: "${text}"`);
 
     if (useRecorded || !key) {
+      if (instructions !== DEFAULT_INSTRUCTIONS || data !== DEFAULT_DATA) {
+        addLog('info', 'Recorded answers only cover the agenda example. For your own instructions or data, add a Gemini key (key chip, top right).');
+        return;
+      }
       const rec = kind === 'action' ? recordedConfirm(text) : recorded.question;
       const {messages, text: said} = agent.parse(rec.raw);
       show(messages, said, `Recorded answer (${rec.model}, ${rec.ms} ms when recorded)`);
@@ -218,6 +238,17 @@ function App() {
           </button>
         </div>
       </header>
+
+      <div className="taskbar" role="region" aria-label="Current codelab step">
+        <label>
+          <span>Codelab step</span>
+          <select value={step} onChange={e => setStep(Number(e.target.value))}>
+            {Object.keys(TASKS).map(n => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
+        <span className="task">{TASKS[step]}</span>
+        {step < 9 && <button className="text-button" onClick={() => setStep(step + 1)}>Next step</button>}
+      </div>
 
       <main className="workspace">
         <section className="panel">

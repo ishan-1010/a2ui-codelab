@@ -5,6 +5,14 @@ Thanks for helping. The session is Sat 5 Dec, 13:50 to 14:40. Attendees follow t
 
 Please do the codelab once before the event (about 30 minutes). Then you will recognise every screen.
 
+## Where to stand
+
+Spread out by row, don't stand together. Suggested split:
+
+* **Phones and no-laptop people:** one helper. Turn on recorded answers for them (key chip > Use recorded answers > Save) and have them follow the presenter's screen.
+* **Key and account problems:** one helper, mostly in the first 10 minutes.
+* **Lab errors (red bar, nothing happens):** everyone else, by rows.
+
 ## What attendees need
 
 * A browser and a free Gemini API key from https://aistudio.google.com/apikey (button: **Create API key**), made with a personal Gmail.
@@ -23,7 +31,8 @@ Please do the codelab once before the event (about 30 minutes). Then you will re
 | Red bar: "Unknown component type 'Txt'" | Expected in step 5. Change it back to `Text`. |
 | Red bar: "references non-existent component" | They listed a child id in `children` that has no component with that id, or misspelled it. |
 | The card did not change after editing | The JSON is invalid (red bar), so the last good version is still drawn. Fix the red bar first. |
-| They are lost or far behind | **Load a checkpoint** above the preview: Step 4, 5 or 6. |
+| They are lost or far behind | **Load a checkpoint** above the preview: Step 4, 5 or 6. The blue bar on top shows the task for each codelab step. |
+| Recorded mode, and they changed Instructions or Data | Expected: recorded answers only cover the agenda example. For the canteen challenge (step 9) they need a key, or pair up with a neighbour who has one. |
 | Event log: "Gemini's A2UI did not pass the check ... Asking it to fix that once." | Normal. Gemini sometimes writes `"weight": "1"` instead of `1`. The lab retries once. |
 | Nothing at all happens on Ask | Check the key chip. Red "No key" means no key is saved: without a key the lab answers with recorded answers and says so in the log. |
 | Icons show as words like "check" | The icon font did not load (network). Harmless. |

@@ -38,12 +38,16 @@ A helpdesk agent for the MeghManthan 2026 agenda. You ask it a question, it answ
 Positive
 : No laptop? Open the lab on your phone. You can follow every step except the JSON editing, and recorded answers stand in for Gemini.
 
+In the workshop you'll do steps 1 to 9. Step 10 is optional, for later.
+
+This codelab uses Gemini, but A2UI itself works with any model, or with no model at all.
+
 This is a community codelab written for MeghManthan 2026 by GDG Cloud New Delhi. It is not an official Google codelab.
 
 ## Get a Gemini API key
 Duration: 3:00
 
-The lab calls Gemini straight from your browser, so you need your own key. It is free.
+The lab calls Gemini straight from your browser, so you need your own key. The free tier is enough for this codelab, within its per-minute and per-day limits.
 
 1. Open [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and sign in with a personal Google account.
 2. Click **Create API key**. If AI Studio asks you to choose a project, let it create one for you.
@@ -60,7 +64,7 @@ Duration: 2:00
 
 <button>[Open the A2UI Lab](../lab/)</button>
 
-The lab is one page with four areas:
+The lab is one page with four areas, and a blue bar on top that shows the task for the codelab step you're on. Use **Next step** in that bar as you go.
 
 * **Left:** the tabs you edit. **Messages** holds the A2UI JSON. **Instructions** and **Data** are what you tell the agent. **System prompt** shows everything Gemini receives.
 * **Top right, What the user sees:** the renderer draws the messages here, using the official A2UI React renderer.
@@ -76,7 +80,10 @@ The lab is one page with four areas:
 3. Click **Save**. The chip turns green and says **Gemini key saved**.
 
 Positive
-: The key is stored only in your browser's local storage. The page sends it to the Gemini API and nowhere else.
+: The key is stored only in your browser's local storage. The page sends it to Google's Gemini API, which needs it to answer, and nowhere else. The page's code is public on GitHub.
+
+Negative
+: A key in the browser is fine for learning. In a real product, keep the key on a server and call Gemini from there.
 
 ## Read your first A2UI message
 Duration: 5:00
@@ -151,7 +158,9 @@ The speaker line disappears, and the bar turns red:
 
 ![The validator explains why the component is missing](img/error.png)
 
-The renderer skipped a component it didn't recognise, without complaint. The red message comes from the A2UI agent SDK's validator, which checks messages against the catalog. This strictness is what makes it safe to let a model build your UI: anything outside the catalog never reaches the screen. Change it back to `Text`.
+The renderer skipped a component it didn't recognise, without complaint. The red message comes from a separate check: the lab runs the A2UI agent SDK's validator on the messages before rendering them. These are two layers. The renderer only draws components from its catalog, and the validator tells you exactly what was wrong so it can be fixed. Change it back to `Text`.
+
+This limits what the agent can *describe*. It doesn't decide what your app is allowed to *do*. When a button sends an action, your app still has to check it, just as it would check any request from a user.
 
 Positive
 : Stuck? Pick **Step 5: Edited card** from **Load a checkpoint** above the preview.
@@ -214,7 +223,7 @@ Open the **System prompt** tab to see what made that possible. Gemini receives t
 
 1. **Your instructions**, from the **Instructions** tab.
 2. **Your data**, from the **Data** tab. Here, the event agenda.
-3. **A long A2UI section written by the A2UI agent SDK** from the component catalog: the message schema, every component and its properties, and worked examples.
+3. **A long A2UI section written by the A2UI agent SDK** from the component catalog: the message schema, every component and its properties, and worked examples. In this lab that adds up to about 11,000 tokens per question. That's how this lab builds its prompt, not something A2UI requires: a smaller catalog makes a smaller prompt.
 
 When Gemini replies, the same SDK pulls the A2UI out of the reply and checks it before the renderer sees it. If the check fails, the lab sends the error back to Gemini and asks once more, the same way Google's sample agents do. You may see this in the event log: an **Error** entry such as `weight: Expected number, received string`, followed by an **Agent** entry with a fixed answer.
 
@@ -260,23 +269,19 @@ Your field names will differ from the example above, because Gemini picks the id
 ## Make it yours
 Duration: 8:00
 
-Swap the agenda for something of your own. You only change two tabs.
+Now you build your own agent. Everyone gets the same brief, so you can compare results at the end.
 
-1. Open the **Data** tab and replace the agenda with your own data. Plain text works, and so does JSON.
-2. Open the **Instructions** tab and describe the agent and the screens you want. Name the components and the actions.
-3. Ask a question in the ask bar.
+### The brief: your college canteen
 
-Here's an example for a college canteen:
+Build an agent that shows today's menu. Each dish needs a price, whether it is vegetarian, and a **Vote** button. The button sends an action named `vote` with the dish name. When someone votes, the agent answers with a card that thanks them and names the dish.
 
-#### Instructions
+### The rules
 
-```
-You are the canteen agent for a college hostel.
-Answer with an A2UI UI, not only text.
-Show today's menu as a List of Cards with the dish name, price and whether it is vegetarian.
-Give each dish a Button labelled "Vote" that sends an action named "vote" with the dish name in its context.
-When you receive a "vote" action, answer with a Card that thanks the user and names the dish.
-```
+* Change only the **Instructions** and **Data** tabs.
+* Don't edit the JSON by hand this time. Let Gemini write it.
+* It only counts if the **Vote** button works: press it and check the event log.
+
+1. Open the **Data** tab and replace the agenda with this:
 
 #### Data
 
@@ -284,19 +289,44 @@ When you receive a "vote" action, answer with a Card that thanks the user and na
 Lunch today: Rajma chawal 60, Paneer butter masala with roti 90, Chicken curry with rice 110, Curd 20.
 ```
 
-Some ideas to try:
+2. Open the **Instructions** tab and replace the text with this:
+
+#### Instructions
+
+```
+You are the canteen agent for a college hostel.
+Answer with an A2UI UI, not only text.
+Show today's menu as a List of Cards with the dish name, price and whether it is vegetarian.
+Give each dish a Button labelled "Vote". Its action is an event named "vote" whose context is {"dish": <the dish name>}.
+When you receive a "vote" action, answer with a Card that thanks the user and names the dish.
+```
+
+3. Ask **What's for lunch today?** and press **Vote** on a dish.
+
+![The canteen menu that Gemini drew from the brief](img/canteen.png)
+
+4. Now make it yours: change the dishes, the prices or the screen. Add a `Slider` for spice level, or a `ChoicePicker` for portion size.
+
+At the end, three builds go on the big screen: best UI, best interaction and best idea.
+
+Positive
+: Clear instructions get better UI. Say which components to use, what each button's action is called, and what to show after each action.
+
+Negative
+: Recorded answers only cover the agenda example. For this step you need a working Gemini key.
+
+### More ideas for later
 
 * An event page for your college club, with a register button
 * A quiz with four `ChoicePicker` options and a **Check answer** button
 * A study planner that shows your exams as cards, sorted by date
 
-Positive
-: Clear instructions get better UI. Say which components to use, what each button's action is called, and what to show after each action.
+When you're happy with it, take a screenshot of your screen and your event log. Share it with the line "I built an AI agent that generates its own interface with A2UI".
 
-When you're happy with it, take a screenshot and share it with the people around you.
-
-## Take it further
+## Take it further (optional)
 Duration: 3:00
+
+This step is for after the workshop.
 
 ### Run the same agent outside the browser
 
