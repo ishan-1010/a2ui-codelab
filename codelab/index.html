@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1.0, user-scalable=yes">
+  <meta name="theme-color" content="#4F7DC9">
+  <meta charset="UTF-8">
+  <meta name="description" content="Build an agent with Gemini that answers with a working interface instead of a paragraph, using the A2UI 1.0 protocol. Everything runs in your browser with a free Gemini API key.">
+  <title>Build dynamic interfaces with Gemini and A2UI</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Code+Pro:400|Roboto:400,300,400italic,500,700|Roboto+Mono">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://storage.googleapis.com/claat-public/codelab-elements.css">
+  <style>
+    google-codelab-step .instructions img { max-width: 100%; border: 1px solid #dadce0; border-radius: 4px; }
+    google-codelab-step .instructions table { border-collapse: collapse; margin: 16px 0; }
+    google-codelab-step .instructions th, google-codelab-step .instructions td { border: 1px solid #dadce0; padding: 6px 12px; text-align: left; vertical-align: top; }
+    google-codelab-step .instructions th { background: #f1f3f4; }
+  </style>
+</head>
+<body>
+  <google-codelab id="a2ui-gemini-agenda" title="Build dynamic interfaces with Gemini and A2UI" environment="web" category="AI" feedback-link="https://github.com/ishan-1010/a2ui-codelab/issues" last-updated="2026-12-02">
+    <google-codelab-step label="Overview" duration="2">
+<p>Ask most AI apps &quot;which sessions are on after lunch?&quot; and you get a paragraph back. You read it, then you go somewhere else to do something about it.</p>
+<p>In this codelab you build an agent that answers with an interface instead: a card for each session, and a button that does something when you press it. The agent is Gemini. The interface is described in <strong>A2UI</strong> (Agent-to-User Interface), an open protocol from Google. The agent sends a JSON description made only of components the app allows, and the app draws it with its own components. The agent never sends HTML or code.</p>
+<p class="image-container"><img src="img/finished.png" alt="The finished lab: Gemini's answer as session cards, with the event log below"></p>
+<h3>What you'll build</h3>
+<p>A helpdesk agent for the MeghManthan 2026 agenda. You ask it a question, it answers with session cards, and when you press <strong>Remind me</strong> the click goes back to the agent, which answers with a new card.</p>
+<h3>What you'll learn</h3>
+<ul class="checklist">
+<li>What an A2UI message looks like and how a renderer turns it into UI</li>
+<li>How to keep data separate from layout with data binding</li>
+<li>How Gemini writes A2UI, and how its reply is checked before anything is drawn</li>
+<li>How a button click travels back to the agent</li>
+</ul>
+<h3>What you'll need</h3>
+<ul>
+<li>A laptop with a recent Chrome, Edge, Firefox or Safari</li>
+<li>A personal Google account, for a free Gemini API key</li>
+<li>Nothing to install. No Google Cloud project and no billing.</li>
+</ul>
+<aside class="special"><p>No laptop? Open the lab on your phone. You can follow every step except the JSON editing, and recorded answers stand in for Gemini.</p></aside>
+<p>In the workshop you'll do steps 1 to 9. Step 10 is optional, for later.</p>
+<p>This codelab uses Gemini, but A2UI itself works with any model, or with no model at all.</p>
+<p>This is a community codelab written for MeghManthan 2026 by GDG Cloud New Delhi. It is not an official Google codelab.</p>
+
+    </google-codelab-step>
+    <google-codelab-step label="Get a Gemini API key" duration="3">
+<p>The lab calls Gemini straight from your browser, so you need your own key. The free tier is enough for this codelab, within its per-minute and per-day limits.</p>
+<ol>
+<li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with a personal Google account.</li>
+<li>Click <strong>Create API key</strong>. If AI Studio asks you to choose a project, let it create one for you.</li>
+<li>Copy the key. It starts with <code>AIza</code>.</li>
+</ol>
+<aside class="warning"><p>Treat the key like a password. Don't paste it into chats, slides or a public repository. If it leaks, delete it in AI Studio and create a new one.</p></aside>
+<aside class="warning"><p>College and work accounts managed by Google Workspace sometimes have AI Studio turned off. If you see an access error, use a personal Gmail account.</p></aside>
+
+    </google-codelab-step>
+    <google-codelab-step label="Open the lab" duration="2">
+<p><a href="../lab/" target="_blank" rel="noopener"><paper-button class="colored" raised>Open the A2UI Lab</paper-button></a></p>
+<p>The lab is one page with four areas, and a blue bar on top that shows the task for the codelab step you're on. Use <strong>Next step</strong> in that bar as you go.</p>
+<ul>
+<li><strong>Left:</strong> the tabs you edit. <strong>Messages</strong> holds the A2UI JSON. <strong>Instructions</strong> and <strong>Data</strong> are what you tell the agent. <strong>System prompt</strong> shows everything Gemini receives.</li>
+<li><strong>Top right, What the user sees:</strong> the renderer draws the messages here, using the official A2UI React renderer.</li>
+<li><strong>Bottom right, Event log:</strong> every question, answer and click, with the JSON behind it.</li>
+<li><strong>Bottom, the ask bar:</strong> where you talk to the agent.</li>
+</ul>
+<p class="image-container"><img src="img/lab.png" alt="The lab when it first opens, with the starter card"></p>
+<h3>Add your key</h3>
+<ol>
+<li>Click the <strong>No key</strong> chip at the top right.</li>
+<li>Paste your key and click <strong>Check key</strong>. You should see <strong>Key works.</strong></li>
+<li>Click <strong>Save</strong>. The chip turns green and says <strong>Gemini key saved</strong>.</li>
+</ol>
+<aside class="special"><p>The key is stored only in your browser's local storage. The page sends it to Google's Gemini API, which needs it to answer, and nowhere else. The page's code is public on GitHub.</p></aside>
+<aside class="warning"><p>A key in the browser is fine for learning. In a real product, keep the key on a server and call Gemini from there.</p></aside>
+
+    </google-codelab-step>
+    <google-codelab-step label="Read your first A2UI message" duration="5">
+<p>Look at the <strong>Messages</strong> tab. It holds a list of two A2UI messages, and the card on the right is drawn from them.</p>
+<h4>Messages</h4>
+<pre><code language="json" class="json">[
+  {
+    &quot;version&quot;: &quot;1.0&quot;,
+    &quot;createSurface&quot;: {
+      &quot;surfaceId&quot;: &quot;main&quot;,
+      &quot;catalogId&quot;: &quot;https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json&quot;
+    }
+  },
+  {
+    &quot;version&quot;: &quot;1.0&quot;,
+    &quot;updateComponents&quot;: {
+      &quot;surfaceId&quot;: &quot;main&quot;,
+      &quot;components&quot;: [
+        {&quot;id&quot;: &quot;root&quot;, &quot;component&quot;: &quot;Card&quot;, &quot;child&quot;: &quot;session&quot;},
+        {&quot;id&quot;: &quot;session&quot;, &quot;component&quot;: &quot;Column&quot;, &quot;children&quot;: [&quot;time&quot;, &quot;title&quot;, &quot;remind&quot;]},
+        {&quot;id&quot;: &quot;time&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: &quot;13:50 to 14:40&quot;, &quot;variant&quot;: &quot;caption&quot;},
+        {&quot;id&quot;: &quot;title&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: &quot;Building Dynamic Interfaces with Gemini and A2UI&quot;},
+        {&quot;id&quot;: &quot;remind&quot;, &quot;component&quot;: &quot;Button&quot;, &quot;child&quot;: &quot;remind_label&quot;,
+         &quot;action&quot;: {&quot;event&quot;: {&quot;name&quot;: &quot;remind_me&quot;, &quot;context&quot;: {&quot;title&quot;: &quot;Building Dynamic Interfaces with Gemini and A2UI&quot;}}}},
+        {&quot;id&quot;: &quot;remind_label&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: &quot;Remind me&quot;}
+      ]
+    }
+  }
+]
+</code></pre>
+<p>Three ideas cover almost everything here.</p>
+<p><strong>A surface is a place to draw.</strong> <code>createSurface</code> opens one called <code>main</code> and says which component catalog it uses. The basic catalog has 18 components, such as <code>Text</code>, <code>Card</code>, <code>Column</code>, <code>Row</code>, <code>List</code>, <code>Button</code>, <code>TextField</code> and <code>Slider</code>. A renderer draws only components from the catalog it was given.</p>
+<p><strong>Components are a flat list, not a tree.</strong> Each component has an <code>id</code>. Parents point to children by id: the <code>Card</code> has one <code>child</code>, the <code>Column</code> has a list of <code>children</code>. Exactly one component must have the id <code>root</code>. A flat list is easy for a model to write and easy to stream, because a renderer can start drawing before the whole list arrives.</p>
+<p><strong>Buttons carry actions, not code.</strong> The button doesn't run anything. When it's pressed, the renderer sends an <code>action</code> named <code>remind_me</code>, with the <code>context</code> you see, back to the agent. You'll watch that happen in step 8.</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>root</code></td>
+<td>The white card</td>
+</tr>
+<tr>
+<td><code>session</code></td>
+<td>The column that stacks the three lines</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>&quot;13:50 to 14:40&quot; in small grey text</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>The session title</td>
+</tr>
+<tr>
+<td><code>remind</code> and <code>remind_label</code></td>
+<td>The <strong>Remind me</strong> button and its label</td>
+</tr>
+</tbody>
+</table>
+
+    </google-codelab-step>
+    <google-codelab-step label="Change the screen by hand" duration="6">
+<p>Edit the JSON in the <strong>Messages</strong> tab. The card updates as you type. The green bar under the editor means the messages are valid A2UI 1.0.</p>
+<ol>
+<li>Change the <code>text</code> of <code>title</code> to any title you like.</li>
+<li>Add a speaker line. Add this component to the <code>components</code> list:</li>
+</ol>
+<pre><code language="json" class="json">{&quot;id&quot;: &quot;speaker&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: &quot;Ishan Katoch&quot;, &quot;variant&quot;: &quot;caption&quot;}
+</code></pre>
+<ol start="3">
+<li>A new component appears only when a parent lists it. Add <code>&quot;speaker&quot;</code> to the <code>children</code> of <code>session</code>, after <code>&quot;title&quot;</code>.</li>
+<li>Make the button stand out. Add <code>&quot;variant&quot;: &quot;primary&quot;</code> to the <code>remind</code> component.</li>
+</ol>
+<h3>Break it on purpose</h3>
+<p>Change <code>&quot;component&quot;: &quot;Text&quot;</code> on the <code>speaker</code> line to <code>&quot;component&quot;: &quot;Txt&quot;</code>.</p>
+<p>The speaker line disappears, and the bar turns red:</p>
+<p class="image-container"><img src="img/error.png" alt="The validator explains why the component is missing"></p>
+<p>The renderer skipped a component it didn't recognise, without complaint. The red message comes from a separate check: the lab runs the A2UI agent SDK's validator on the messages before rendering them. These are two layers. The renderer only draws components from its catalog, and the validator tells you exactly what was wrong so it can be fixed. Change it back to <code>Text</code>.</p>
+<p>This limits what the agent can <em>describe</em>. It doesn't decide what your app is allowed to <em>do</em>. When a button sends an action, your app still has to check it, just as it would check any request from a user.</p>
+<aside class="special"><p>Stuck? Pick <strong>Step 5: Edited card</strong> from <strong>Load a checkpoint</strong> above the preview.</p></aside>
+
+    </google-codelab-step>
+    <google-codelab-step label="Separate data from layout" duration="5">
+<p>Writing every title into the components gets painful when the agent has ten sessions to show. A2UI lets you describe the layout once and bind it to data.</p>
+<p>Pick <strong>Step 6: List from data</strong> from <strong>Load a checkpoint</strong>. Read the new messages:</p>
+<h4>Messages (the parts that changed)</h4>
+<pre><code language="json" class="json">{&quot;id&quot;: &quot;heading&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: {&quot;@path&quot;: &quot;/heading&quot;}},
+{&quot;id&quot;: &quot;sessions&quot;, &quot;component&quot;: &quot;List&quot;, &quot;children&quot;: {&quot;componentId&quot;: &quot;session_card&quot;, &quot;path&quot;: &quot;/sessions&quot;}},
+{&quot;id&quot;: &quot;session_card&quot;, &quot;component&quot;: &quot;Card&quot;, &quot;child&quot;: &quot;session&quot;},
+{&quot;id&quot;: &quot;time&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: {&quot;@path&quot;: &quot;time&quot;}, &quot;variant&quot;: &quot;caption&quot;},
+{&quot;id&quot;: &quot;title&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: {&quot;@path&quot;: &quot;title&quot;}},
+{&quot;id&quot;: &quot;speaker&quot;, &quot;component&quot;: &quot;Text&quot;, &quot;text&quot;: {&quot;@path&quot;: &quot;speaker&quot;}, &quot;variant&quot;: &quot;caption&quot;}
+</code></pre>
+<pre><code language="json" class="json">{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;updateDataModel&quot;: {
+    &quot;surfaceId&quot;: &quot;main&quot;,
+    &quot;path&quot;: &quot;/&quot;,
+    &quot;value&quot;: {
+      &quot;heading&quot;: &quot;After lunch&quot;,
+      &quot;sessions&quot;: [
+        {&quot;time&quot;: &quot;13:20 to 13:50&quot;, &quot;title&quot;: &quot;From Vibes to Verifiable: Secure LLM applications through evaluation&quot;, &quot;speaker&quot;: &quot;Shishir Srivastav&quot;},
+        {&quot;time&quot;: &quot;13:50 to 14:40&quot;, &quot;title&quot;: &quot;Workshop: Building Dynamic Interfaces with Gemini and A2UI&quot;, &quot;speaker&quot;: &quot;Ishan Katoch&quot;}
+      ]
+    }
+  }
+}
+</code></pre>
+<ul>
+<li><code>updateDataModel</code> puts data on the surface. It doesn't draw anything by itself.</li>
+<li><code>{&quot;@path&quot;: &quot;/heading&quot;}</code> reads a value from the data. A path that starts with <code>/</code> starts from the top of the data.</li>
+<li>The <code>List</code> has a <strong>template</strong> instead of a list of children: draw <code>session_card</code> once for each item in <code>/sessions</code>.</li>
+<li>Inside the template, <code>{&quot;@path&quot;: &quot;title&quot;}</code> has no leading <code>/</code>, so it reads <code>title</code> from the current item.</li>
+</ul>
+<p>Add a third session to <code>sessions</code>, for example <code>{&quot;time&quot;: &quot;14:45 to 14:55&quot;, &quot;title&quot;: &quot;Ending Keynote&quot;, &quot;speaker&quot;: &quot;&quot;}</code>. A new card appears, and you didn't touch a single component.</p>
+<p class="image-container"><img src="img/list.png" alt="A list drawn from data"></p>
+
+    </google-codelab-step>
+    <google-codelab-step label="Let Gemini write the interface" duration="6">
+<p>So far you wrote A2UI yourself. Now the agent writes it.</p>
+<ol>
+<li>In the ask bar, keep the question <strong>Which sessions are on after lunch?</strong> and click <strong>Ask the agent</strong>.</li>
+<li>After a few seconds, the preview shows session cards and the <strong>Messages</strong> tab shows the JSON Gemini wrote.</li>
+</ol>
+<p class="image-container"><img src="img/gemini.png" alt="Gemini's answer, drawn by the renderer"></p>
+<p>Open the <strong>System prompt</strong> tab to see what made that possible. Gemini receives three parts:</p>
+<ol>
+<li><strong>Your instructions</strong>, from the <strong>Instructions</strong> tab.</li>
+<li><strong>Your data</strong>, from the <strong>Data</strong> tab. Here, the event agenda.</li>
+<li><strong>A long A2UI section written by the A2UI agent SDK</strong> from the component catalog: the message schema, every component and its properties, and worked examples. In this lab that adds up to about 11,000 tokens per question. That's how this lab builds its prompt, not something A2UI requires: a smaller catalog makes a smaller prompt.</li>
+</ol>
+<p>When Gemini replies, the same SDK pulls the A2UI out of the reply and checks it before the renderer sees it. If the check fails, the lab sends the error back to Gemini and asks once more, the same way Google's sample agents do. You may see this in the event log: an <strong>Error</strong> entry such as <code>weight: Expected number, received string</code>, followed by an <strong>Agent</strong> entry with a fixed answer.</p>
+<aside class="warning"><p>Free keys have per-minute limits, and popular models are sometimes busy. If a model answers with 503 or 429, or hasn't answered in 45 seconds, the lab tries the next model on its own and says so in the event log. If every model is busy, open the key dialog and turn on <strong>Use recorded answers</strong>. You can then finish the codelab with answers Gemini gave earlier.</p></aside>
+<h3>Try more questions</h3>
+<ul>
+<li>What is on before lunch?</li>
+<li>Which talks are about agents?</li>
+<li>Show me the workshop as a card with a short summary.</li>
+</ul>
+
+    </google-codelab-step>
+    <google-codelab-step label="Close the loop with a click" duration="5">
+<p>Ask <strong>Which sessions are on after lunch?</strong> again if the cards are gone. Then press <strong>Remind me</strong> on any card.</p>
+<p>Two things happen, and the event log shows both:</p>
+<ol>
+<li>A <strong>Renderer</strong> entry: <em>The user clicked &quot;remind_me&quot;</em>. Click <strong>Show JSON</strong> to see what the renderer sent:</li>
+</ol>
+<pre><code language="json" class="json">{
+  &quot;version&quot;: &quot;1.0&quot;,
+  &quot;action&quot;: {
+    &quot;name&quot;: &quot;remind_me&quot;,
+    &quot;surfaceId&quot;: &quot;after_lunch_sessions&quot;,
+    &quot;sourceComponentId&quot;: &quot;session2_button&quot;,
+    &quot;timestamp&quot;: &quot;2026-12-05T08:31:12.000Z&quot;,
+    &quot;context&quot;: {&quot;title&quot;: &quot;Workshop: Building Dynamic Interfaces with Gemini and A2UI&quot;}
+  }
+}
+</code></pre>
+<ol start="2">
+<li>The lab sends that action to Gemini as the next turn, and an <strong>Agent</strong> entry follows with a confirmation card.</li>
+</ol>
+<p class="image-container"><img src="img/loop.png" alt="After the click, the agent answers with a confirmation card"></p>
+<p>The action carries the button's <code>name</code> and its <code>context</code>, which Gemini filled with the session title when it drew the card. The agent doesn't need to remember which card was where. In a real app, the agent would save the reminder at this point and then answer with UI.</p>
+<p>Your field names will differ from the example above, because Gemini picks the ids and the surface name.</p>
+
+    </google-codelab-step>
+    <google-codelab-step label="Make it yours" duration="8">
+<p>Now you build your own agent. Everyone gets the same brief, so you can compare results at the end.</p>
+<h3>The brief: your college canteen</h3>
+<p>Build an agent that shows today's menu. Each dish needs a price, whether it is vegetarian, and a <strong>Vote</strong> button. The button sends an action named <code>vote</code> with the dish name. When someone votes, the agent answers with a card that thanks them and names the dish.</p>
+<h3>The rules</h3>
+<ul>
+<li>Change only the <strong>Instructions</strong> and <strong>Data</strong> tabs.</li>
+<li>Don't edit the JSON by hand this time. Let Gemini write it.</li>
+<li>It only counts if the <strong>Vote</strong> button works: press it and check the event log.</li>
+</ul>
+<ol>
+<li>Open the <strong>Data</strong> tab and replace the agenda with this:</li>
+</ol>
+<h4>Data</h4>
+<pre><code>Lunch today: Rajma chawal 60, Paneer butter masala with roti 90, Chicken curry with rice 110, Curd 20.
+</code></pre>
+<ol start="2">
+<li>Open the <strong>Instructions</strong> tab and replace the text with this:</li>
+</ol>
+<h4>Instructions</h4>
+<pre><code>You are the canteen agent for a college hostel.
+Answer with an A2UI UI, not only text.
+Show today's menu as a List of Cards with the dish name, price and whether it is vegetarian.
+Give each dish a Button labelled &quot;Vote&quot;. Its action is an event named &quot;vote&quot; whose context is {&quot;dish&quot;: &lt;the dish name&gt;}.
+When you receive a &quot;vote&quot; action, answer with a Card that thanks the user and names the dish.
+</code></pre>
+<ol start="3">
+<li>Ask <strong>What's for lunch today?</strong> and press <strong>Vote</strong> on a dish.</li>
+</ol>
+<p class="image-container"><img src="img/canteen.png" alt="The canteen menu that Gemini drew from the brief"></p>
+<ol start="4">
+<li>Now make it yours: change the dishes, the prices or the screen. Add a <code>Slider</code> for spice level, or a <code>ChoicePicker</code> for portion size.</li>
+</ol>
+<p>At the end, three builds go on the big screen: best UI, best interaction and best idea.</p>
+<aside class="special"><p>Clear instructions get better UI. Say which components to use, what each button's action is called, and what to show after each action.</p></aside>
+<aside class="warning"><p>Recorded answers only cover the agenda example. For this step you need a working Gemini key.</p></aside>
+<h3>More ideas for later</h3>
+<ul>
+<li>An event page for your college club, with a register button</li>
+<li>A quiz with four <code>ChoicePicker</code> options and a <strong>Check answer</strong> button</li>
+<li>A study planner that shows your exams as cards, sorted by date</li>
+<li>A campus helpdesk, where a lost ID card gets a replacement form and a hostel problem gets a maintenance request</li>
+</ul>
+<p>To try the campus helpdesk, paste these two blocks into the <strong>Data</strong> and <strong>Instructions</strong> tabs, then ask <strong>I lost my ID card</strong>, <strong>The fan in my hostel room is not working</strong> or just <strong>I need help</strong>.</p>
+<h4>Data</h4>
+<pre><code>Helpdesk services: ID card replacement, hostel maintenance.
+</code></pre>
+<h4>Instructions</h4>
+<pre><code>You are a campus helpdesk agent.
+Answer with an A2UI UI, not only text. Keep text short.
+If a student lost their ID card, show a replacement form with a TextField for name, a TextField for roll number and a Button labelled &quot;Submit&quot;. Its action is an event named &quot;replace_id&quot; whose context holds the name and roll number.
+If a student has a hostel problem, show a maintenance form with a ChoicePicker for the type of problem, a TextField for details and a Button labelled &quot;Send request&quot;. Its action is an event named &quot;maintenance&quot; whose context holds the type and details.
+If the request is unclear, show a Card that asks what they need, with one Button for each thing you can help with.
+When you receive an action named &quot;replace_id&quot; or &quot;maintenance&quot;, answer with a confirmation Card that repeats what was sent.
+</code></pre>
+<p>When you're happy with it, take a screenshot of your screen and your event log. Share it with the line &quot;I built an AI agent that generates its own interface with A2UI&quot;.</p>
+
+    </google-codelab-step>
+    <google-codelab-step label="Take it further (optional)" duration="3">
+<p>This step is for after the workshop.</p>
+<h3>Run the same agent outside the browser</h3>
+<p>The lab's agent is about 40 lines. The same code runs in Node.js with two packages:</p>
+<pre><code language="bash" class="bash">npm install @a2ui/agent@0.2.1 @google/genai
+</code></pre>
+<h4>agent.mjs</h4>
+<pre><code language="javascript" class="javascript">import fs from 'node:fs';
+import {A2uiGenerator, CatalogConfig, DirectJsonFormatFactory, InMemoryCatalogProvider} from '@a2ui/agent';
+import {GoogleGenAI} from '@google/genai';
+
+// The basic catalog JSON is in the A2UI repository at catalogs/basic/v1/catalog.json.
+const catalog = new InMemoryCatalogProvider(JSON.parse(fs.readFileSync('catalog.json'))).load();
+const a2ui = new A2uiGenerator([new CatalogConfig(catalog)])
+  .createProcessor({supportedCatalogIds: [catalog.id]}, new DirectJsonFormatFactory());
+
+const ai = new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY});
+const res = await ai.models.generateContent({
+  model: 'gemini-3.5-flash-lite',
+  contents: 'Which sessions are on after lunch?',
+  config: {systemInstruction: 'You are an event helpdesk agent. Agenda: ...\n\n' + a2ui.promptSnippet},
+});
+
+for (const part of a2ui.parseResponse(res.text)) {
+  console.log(part.type === 'text' ? part.text : JSON.stringify(part.a2ui, null, 2));
+}
+</code></pre>
+<h3>Draw it on other platforms</h3>
+<p>The same A2UI 1.0 messages can be drawn by the official renderers for React, Angular and Lit on the web, and Flutter on mobile, web and desktop. Renderers for SwiftUI on iOS and Jetpack Compose on Android exist too, on protocol 0.9.1 for now. Each one uses the app's own components, so the same answer looks native in each app.</p>
+<h3>Connect it to a real agent</h3>
+<p>In this lab, the browser is both the agent and the renderer. In a real product the agent runs on a server, and A2UI messages travel over a transport such as A2A, AG-UI or MCP.</p>
+
+    </google-codelab-step>
+    <google-codelab-step label="Congratulations" duration="0">
+<p>You built an agent that answers with an interface, and you followed a click from the screen back to the agent.</p>
+<h3>What we've covered</h3>
+<ul class="checklist">
+<li>Writing A2UI 1.0 messages by hand: surfaces, flat component lists and actions</li>
+<li>Binding components to data with <code>updateDataModel</code>, <code>@path</code> and list templates</li>
+<li>Letting Gemini write A2UI, with the agent SDK checking every reply</li>
+<li>Sending a user's click back to the agent as an <code>action</code></li>
+</ul>
+<h3>Learn more</h3>
+<ul>
+<li><a href="https://a2ui.org" target="_blank" rel="noopener">A2UI documentation</a></li>
+<li><a href="https://a2ui.org/specification/v1.0-a2ui/" target="_blank" rel="noopener">A2UI 1.0 specification</a></li>
+<li><a href="https://github.com/a2ui-project/a2ui" target="_blank" rel="noopener">A2UI on GitHub</a></li>
+<li><a href="https://developers.googleblog.com/a2ui-10-build-delightful-fast-reliable-agentic-experiences/" target="_blank" rel="noopener">A2UI 1.0 launch post on the Google Developers Blog</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener">Gemini API documentation</a></li>
+</ul>
+<p>This codelab was written by Ishan Katoch for MeghManthan 2026, GDG Cloud New Delhi, 5 December 2026. It is a community codelab, not an official Google codelab.</p>
+
+    </google-codelab-step>
+  </google-codelab>
+
+  <script src="https://storage.googleapis.com/claat-public/native-shim.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/custom-elements.min.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/prettify.js"></script>
+  <script src="https://storage.googleapis.com/claat-public/codelab-elements.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+import{m as e}from"../modules/shiki-BmjwWNdc.js";import{tt as t}from"../index-ClpY8RnW.js";import"../useDrawings-kowehHxl.js";function n(){let{$page:n,$nav:r}=t(),i=e(()=>typeof n==`object`&&`value`in n?n.value:n),a=e(()=>(r&&typeof r==`object`&&`value`in r?r.value:r)?.currentPage);return e(()=>a.value===i.value)}export{n as t};

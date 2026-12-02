@@ -1,0 +1,1 @@
+import{C as e,L as t,pt as n,v as r}from"./modules/shiki-BmjwWNdc.js";import{tt as i}from"./index-ClpY8RnW.js";var a=[`src`],o=e({__name:`Img`,props:{src:{}},setup(e){let{$slidev:o,$nav:s,$clicksContext:c,$clicks:l,$page:u,$renderContext:d,$frontmatter:f}=i();return(i,o)=>(t(),r(`img`,{src:`${n(`/a2ui-codelab/slides/`)}shots/${e.src}`,alt:``},null,8,a))}});export{o as t};
