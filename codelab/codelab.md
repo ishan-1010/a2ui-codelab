@@ -228,7 +228,7 @@ Open the **System prompt** tab to see what made that possible. Gemini receives t
 When Gemini replies, the same SDK pulls the A2UI out of the reply and checks it before the renderer sees it. If the check fails, the lab sends the error back to Gemini and asks once more, the same way Google's sample agents do. You may see this in the event log: an **Error** entry such as `weight: Expected number, received string`, followed by an **Agent** entry with a fixed answer.
 
 Negative
-: Free keys have per-minute limits, and popular models are sometimes busy. If a model answers with 503 or 429, the lab tries the next model on its own and says so in the event log. If every model is busy, open the key dialog and turn on **Use recorded answers**. You can then finish the codelab with answers Gemini gave earlier.
+: Free keys have per-minute limits, and popular models are sometimes busy. If a model answers with 503 or 429, or hasn't answered in 45 seconds, the lab tries the next model on its own and says so in the event log. If every model is busy, open the key dialog and turn on **Use recorded answers**. You can then finish the codelab with answers Gemini gave earlier.
 
 ### Try more questions
 
@@ -320,6 +320,26 @@ Negative
 * An event page for your college club, with a register button
 * A quiz with four `ChoicePicker` options and a **Check answer** button
 * A study planner that shows your exams as cards, sorted by date
+* A campus helpdesk, where a lost ID card gets a replacement form and a hostel problem gets a maintenance request
+
+To try the campus helpdesk, paste these two blocks into the **Data** and **Instructions** tabs, then ask **I lost my ID card**, **The fan in my hostel room is not working** or just **I need help**.
+
+#### Data
+
+```
+Helpdesk services: ID card replacement, hostel maintenance.
+```
+
+#### Instructions
+
+```
+You are a campus helpdesk agent.
+Answer with an A2UI UI, not only text. Keep text short.
+If a student lost their ID card, show a replacement form with a TextField for name, a TextField for roll number and a Button labelled "Submit". Its action is an event named "replace_id" whose context holds the name and roll number.
+If a student has a hostel problem, show a maintenance form with a ChoicePicker for the type of problem, a TextField for details and a Button labelled "Send request". Its action is an event named "maintenance" whose context holds the type and details.
+If the request is unclear, show a Card that asks what they need, with one Button for each thing you can help with.
+When you receive an action named "replace_id" or "maintenance", answer with a confirmation Card that repeats what was sent.
+```
 
 When you're happy with it, take a screenshot of your screen and your event log. Share it with the line "I built an AI agent that generates its own interface with A2UI".
 
@@ -333,7 +353,7 @@ This step is for after the workshop.
 The lab's agent is about 40 lines. The same code runs in Node.js with two packages:
 
 ```bash
-npm install @a2ui/agent @google/genai
+npm install @a2ui/agent@0.2.1 @google/genai
 ```
 
 #### agent.mjs

@@ -26,7 +26,10 @@ Spread out by row, don't stand together. Suggested split:
 | AI Studio says access is not available, or the page does not load | They are on a college or work account. Switch to a personal Gmail in the account menu. |
 | Key dialog: "That did not work: API key not valid" | The key was copied with a space or cut short. Copy it again with the copy button in AI Studio. |
 | Event log: "is busy or over its free quota right now. Trying the next model." | Nothing to do. The lab tries the next model by itself. |
+| Event log: "has not answered in 45 seconds. Trying the next model." | Wait. The lab moves to the next model by itself. If it ends in "Gemini is taking too long to answer", turn on recorded answers. |
 | Event log: "Every model is busy or out of free quota right now." | Key chip at the top right > tick **Use recorded answers** > Save. Every step still works. |
+| Event log: "Could not reach Gemini" | The connection dropped or the network blocks Gemini. Ask once more. If it repeats, try a phone hotspot, or key chip > tick **Use recorded answers** > Save. |
+| Event log: "no new screen, so your last one is still showing" | Gemini answered in words only. Ask again, or add to the instructions: always answer with a new Card. |
 | Red bar under the editor: "This is not valid JSON yet" | A missing comma, bracket or quote near where they last typed. Undo (Ctrl/Cmd+Z) is fastest. |
 | Red bar: "Unknown component type 'Txt'" | Expected in step 5. Change it back to `Text`. |
 | Red bar: "references non-existent component" | They listed a child id in `children` that has no component with that id, or misspelled it. |

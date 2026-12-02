@@ -6,6 +6,8 @@ import {A2uiSurface, MarkdownContext} from '@a2ui/react';
 import {renderMarkdown} from '@a2ui/markdown-it';
 import {GoogleGenAI} from '@google/genai';
 import {createAgent, DEFAULT_INSTRUCTIONS, DEFAULT_MODEL, MODELS} from './agent.js';
+import {busyError, failureMessage, MODEL_TIME_LIMIT_MS, networkError, slowError, withTimeLimit} from './errors.js';
+import {replyPlan} from './replies.js';
 import {CHECKPOINTS} from './checkpoints.js';
 import catalogDoc from './data/catalog.json';
 import agendaData from './data/agenda.json';
@@ -35,11 +37,6 @@ function recordedConfirm(actionText) {
   } catch {
     return all[0];
   }
-}
-
-function busyError(e) {
-  const m = String(e?.message ?? e);
-  return /\b(503|429)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|overloaded|high demand/i.test(m);
 }
 
 // The current codelab step, shown as one line above the workspace.
@@ -124,12 +121,12 @@ function App() {
   const systemPrompt = useMemo(() => agent.systemPrompt(instructions, data), [instructions, data]);
 
   function show(messages, text, source) {
-    if (!messages.some(m => m.createSurface)) {
-      addLog('info', 'This answer did not open a new screen, so there may be nothing to draw. Ask again, or say in the instructions to answer with a new Card.');
+    const plan = replyPlan(messages, text, source);
+    if (plan.screen) {
+      setJsonText(pretty(plan.screen));
+      setTab('messages');
     }
-    setJsonText(pretty(messages));
-    setTab('messages');
-    addLog('agent', `${source}: ${messages.length} A2UI message${messages.length === 1 ? '' : 's'}.${text ? ` It also said: "${text.replace(/\*\*/g, '')}"` : ''}`, messages);
+    addLog(plan.screen ? 'agent' : 'info', plan.log, messages.length ? messages : undefined);
   }
 
   async function callGemini(contents) {
@@ -139,12 +136,16 @@ function App() {
     for (const m of chain) {
       try {
         const t0 = performance.now();
-        const res = await ai.models.generateContent({model: m, contents, config: {systemInstruction: systemPrompt}});
+        const res = await withTimeLimit(
+          abortSignal => ai.models.generateContent({model: m, contents, config: {systemInstruction: systemPrompt, abortSignal}}),
+          MODEL_TIME_LIMIT_MS,
+        );
         return {raw: res.text ?? '', model: m, ms: Math.round(performance.now() - t0)};
       } catch (e) {
         lastError = e;
-        if (!busyError(e)) throw e;
-        addLog('info', `${m} is busy or over its free quota right now. Trying the next model.`);
+        if (!busyError(e) && !slowError(e)) throw e;
+        const why = slowError(e) ? `has not answered in ${MODEL_TIME_LIMIT_MS / 1000} seconds` : 'is busy or over its free quota right now';
+        addLog('info', `${m} ${why}. Trying the next model.`);
       }
     }
     throw lastError;
@@ -185,9 +186,7 @@ function App() {
       show(parsed.messages, parsed.text, `${reply.model} answered in ${(reply.ms / 1000).toFixed(1)} s`);
     } catch (e) {
       history.current.pop();
-      addLog('error', busyError(e)
-        ? 'Every model is busy or out of free quota right now. Turn on recorded answers in the Key dialog and carry on.'
-        : `Gemini call failed: ${String(e.message).slice(0, 300)}`);
+      addLog('error', failureMessage(e));
     } finally {
       setBusy(false);
     }
@@ -353,7 +352,7 @@ function KeyDialog({keyValue, recordedOn, onClose, onSave, model}) {
       await ai.models.generateContent({model, contents: 'Reply with OK.'});
       setCheck('ok');
     } catch (e) {
-      setCheck(busyError(e) ? 'The key works, but this model is busy. Try again or pick another model.' : `That did not work: ${String(e.message).slice(0, 200)}`);
+      setCheck(busyError(e) ? 'The key works, but this model is busy. Try again or pick another model.' : networkError(e) ? 'Could not reach Gemini to check the key. Check the wifi and try again.' : `That did not work: ${String(e.message).slice(0, 200)}`);
     }
   }
   return (
